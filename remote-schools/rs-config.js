@@ -1,5 +1,5 @@
 // Fill in COMMUNITY_API with the same address as COMMUNITY_API in the app (src/community/config.ts). It is only used to preview shared PDFs.
-export const COMMUNITY_API = '';
+export const COMMUNITY_API = 'https://remote-schools-files.trebronwayne.workers.dev';
 export const PACKAGE = 'com.trebronwayne.remoteschools';
 export const SITE = 'https://trebronwayne.github.io/remote-schools/';
 export const VERSION_URL = 'https://raw.githubusercontent.com/trebronwayne/trebronwayne.github.io/master/remote-schools/version.json';

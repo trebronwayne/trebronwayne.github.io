@@ -60,3 +60,8 @@ Until it is verified, links simply open the web page, which has an "Open in the 
 - Profile and file pages only show what the app shows: suspended profiles and files are "not available"; links must be social or approved by a moderator.
 - Views from the web count once per browser (clearing browser data makes a new device). Views from signed-in accounts count once per account, as before.
 - Chat apps show a generic card (title and the Remote Schools icon) when the link is pasted, because GitHub pages are static. The page itself shows the full details.
+
+## Step 20 additions
+- `e/index.html` — shared exam/test page (reads the public `examIndex/{id}`): shows when it opens, "Set a reminder in the app" (`?id=…&remind=1`), "Add to my calendar" (.ics with alarm 30 min before) and the download-app block. The Android intent filter for `/remote-schools/e` is added by `scripts/patch-android.mjs`, so rebuild and reinstall the app once.
+- `f/index.html` — a "Download" button fetches `COMMUNITY_API/files/<id>` and saves it (needs `COMMUNITY_API` set in `rs-config.js`).
+- Logo, favicons and the app's colours/fonts (light and dark) are now used on every page.

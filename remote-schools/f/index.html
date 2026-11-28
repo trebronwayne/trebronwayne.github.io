@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#3fc5c8">
+<meta name="theme-color" content="#2b5e5a">
 <title>Shared on Remote Schools</title>
 <meta property="og:title" content="A file shared on Remote Schools"><meta property="og:description" content="Notes, past papers and revision shared by students and teachers.">
 <meta property="og:image" content="https://trebronwayne.github.io/remote-schools/icon-512.png">
+<link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="../rs-web.css"></head>
 <body><div id="app"></div><noscript><p style="padding:20px">Please turn on JavaScript to see this file.</p></noscript>
 <script type="module">
@@ -12,6 +15,25 @@ import { COMMUNITY_API } from '../rs-config.js';
 
 const id = safeId(query('id'));
 const fmtSize = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+const base = () => COMMUNITY_API.replace(/\/$/, '');
+function downloadButton(it, title) {
+  if (!COMMUNITY_API.startsWith('https://') || !it.fileId) return null;
+  const fmt = ['pdf', 'doc', 'docx'].includes(String(it.format)) ? String(it.format) : 'pdf';
+  const btn = h('button', { class: 'btn', type: 'button' }, 'Download ' + fmt.toUpperCase());
+  const note = h('p', { class: 'muted', role: 'status' });
+  btn.onclick = async () => {
+    btn.disabled = true; note.textContent = 'Downloading…';
+    try {
+      const r = await fetch(`${base()}/files/${encodeURIComponent(String(it.fileId))}`); if (!r.ok) throw new Error();
+      const blob = await r.blob(), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = (title.replace(/[^\w\- ]+/g, '').trim().slice(0, 60) || 'remote-schools') + '.' + fmt;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      note.textContent = 'Saved to your downloads.';
+    } catch { note.textContent = 'Could not download. Check your connection and try again.'; }
+    btn.disabled = false;
+  };
+  return h('div', {}, btn, note);
+}
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 
 /** Counts one view per device: this device gets an anonymous id (kept by the browser), and a second visit from it is never counted again. */
@@ -64,7 +86,8 @@ else getDoc(doc(db, 'community', id)).then(async snap => {
         owner ? h('div', { style: 'display:flex;align-items:center;gap:10px;margin:10px 0' }, Object.assign(avatar(owner.photo, owner.name), { style: 'width:40px;height:40px;font-size:16px;border-width:2px' }), h('div', {}, h('b', {}, String(owner.name || '').slice(0, 60)), owner.verified === true ? h('span', { class: 'pill ok', style: 'margin-left:6px' }, '✓') : null, h('div', { class: 'muted' }, (owner.role === 'teacher' ? 'Teacher' : 'Student') + (owner.school ? ' · ' + owner.school : '')))) : null,
         h('div', { class: 'stats' }, h('div', {}, viewsEl, h('span', {}, 'views')), h('div', {}, h('strong', {}, avg), h('span', {}, `rating (${rc})`)), h('div', {}, h('strong', {}, it.size ? fmtSize(Number(it.size)) : '–'), h('span', {}, String(it.format || 'file').toUpperCase()))),
         box,
-        openInAppButton('Open in the app'))),
+        downloadButton(it, title),
+        openInAppButton('Open in the app'))) ,
     h('div', { class: 'card pad', style: 'margin-top:14px' }, h('h2', {}, 'Get Remote Schools'), h('p', { class: 'muted' }, 'Save files for offline study, rate them and share your own.'), downloadBlock())));
   if ((it.format || 'pdf') === 'pdf') void previewPdf(box, String(it.fileId || ''));
   const counted = await countView(it); if (counted) viewsEl.textContent = String(views + 1);

@@ -19,20 +19,20 @@ export function h(tag, attrs = {}, ...kids) {
 }
 export const query = k => new URLSearchParams(location.search).get(k) || '';
 export const isAndroid = /android/i.test(navigator.userAgent);
-export const safeId = v => (/^[A-Za-z0-9_-]{6,128}$/.test(v) ? v : '');
+export const safeId = v => (/^[A-Za-z0-9_.-]{6,128}$/.test(v) ? v : '');
 
 /** The page chrome: a small brand bar and a container. */
 export function shell(body) {
   const root = $('#app'); root.replaceChildren(h('div', { class: 'wrap' },
-    h('a', { class: 'top', href: SITE }, h('div', { class: 'logo' }, 'RS'), h('div', {}, h('b', {}, 'Remote Schools'), h('br'), h('span', {}, 'Learn anywhere, even offline'))),
+    h('a', { class: 'top', href: SITE }, h('img', { class: 'logo', src: new URL('./icon-192.png', import.meta.url).href, alt: '' }), h('div', {}, h('b', {}, 'Remote Schools'), h('br'), h('span', {}, 'Learn anywhere, even offline'))),
     body, h('p', { class: 'foot' }, h('a', { href: SITE }, 'Remote Schools'), ' · ', h('a', { href: SITE + 'privacy.html' }, 'Privacy'), ' · ', h('a', { href: SITE + 'terms.html' }, 'Terms'))));
 }
 export const loading = () => shell(h('div', { class: 'spin', role: 'status', 'aria-label': 'Loading' }));
 export const message = (title, text) => shell(h('div', { class: 'card pad' }, h('h2', {}, title), h('p', { class: 'muted' }, text), h('a', { class: 'btn', href: SITE }, 'Go to Remote Schools')));
 
 /** "Open in the app": on Android Chrome an intent link opens the installed app, or goes to the download page when it is not installed. */
-export function openInAppButton(label = 'Open in the app') {
-  const here = location.href.replace(/^https:\/\//, '');
+export function openInAppButton(label = 'Open in the app', url = location.href) {
+  const here = url.replace(/^https:\/\//, '');
   const href = isAndroid ? `intent://${here}#Intent;scheme=https;package=${PACKAGE};S.browser_fallback_url=${encodeURIComponent(SITE)};end` : SITE;
   return h('a', { class: 'btn', href }, isAndroid ? label : 'Get the Remote Schools app');
 }
