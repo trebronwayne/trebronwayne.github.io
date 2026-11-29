@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b5e5a">
+<title>Exam on Remote Schools</title>
+<meta property="og:title" content="An exam on Remote Schools"><meta property="og:description" content="Practise the paper and set a reminder for when it opens.">
+<meta property="og:image" content="https://trebronwayne.github.io/remote-schools/icon-512.png">
+<link rel="icon" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../rs-web.css"></head>
+<body><div id="app"></div><noscript><p style="padding:20px">Please turn on JavaScript to see this file.</p></noscript>
+<script type="module">
+import { db, h, shell, loading, message, query, safeId, doc, getDoc, openInAppButton, downloadBlock, spanLabel } from '../rs-web.js';
+import { SITE } from '../rs-config.js';
+
+const id = safeId(query('id'));
+const ms = t => (t && typeof t.toMillis === 'function' ? t.toMillis() : typeof t?.seconds === 'number' ? t.seconds * 1000 : 0);
+const when = t => new Date(t).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const stamp = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+function status(x) {
+  const now = Date.now(), a = ms(x.opensAt), b = ms(x.closesAt);
+  if (x.mode === 'always' || (!a && !b)) return { kind: 'open', text: 'Open any time' };
+  if (a && now < a) return { kind: 'soon', text: 'Opens ' + when(a), at: a };
+  if (b && now > b) return { kind: 'closed', text: 'Closed' };
+  return { kind: 'open', text: b ? 'Open now · closes ' + when(b) : 'Open now' };
+}
+
+/** A calendar file that works in any calendar app: it reminds 30 minutes before, and at the start. */
+function calendarFile(title, at, mins) {
+  const end = at + Math.max(15, mins || 60) * 60000;
+  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Remote Schools//EN', 'BEGIN:VEVENT', `UID:${id}@remote-schools`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(at)}`, `DTEND:${stamp(end)}`, `SUMMARY:${title.replace(/[,;\n]/g, ' ')}`, `DESCRIPTION:Open Remote Schools to take this paper. ${location.href}`, 'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:Exam soon', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = h('a', { class: 'btn alt', href: URL.createObjectURL(new Blob([text], { type: 'text/calendar' })), download: 'exam-reminder.ics' }, 'Add to my calendar');
+  return a;
+}
+
+loading();
+if (!id) message('This link is not complete', 'Ask the person to share the exam again.');
+else getDoc(doc(db, 'examIndex', id)).then(snap => {
+  if (!snap.exists()) return message('This exam is not available', 'It may have closed or been removed.');
+  const x = snap.data(), title = String(x.title || 'Exam').slice(0, 120), st = status(x);
+  document.title = `${title} · Remote Schools`;
+  const remindUrl = `${SITE}e/?id=${encodeURIComponent(id)}&remind=1`;
+  const info = [
+    ['Class', spanLabel(String(x.level || ''), x.levelTo)], ['Subject', x.subject], ['Time', x.durationMinutes ? plural(Number(x.durationMinutes), 'minute') : ''],
+    ['Questions', x.questionCount ? String(x.questionCount) : ''], ['Marks', x.marksTotal ? String(x.marksTotal) : ''],
+  ].filter(r => r[1]);
+  shell(h('div', {},
+    h('div', { class: 'card' }, h('div', { class: 'banner' }), h('div', { class: 'pad' },
+      h('p', {}, h('span', { class: 'pill' }, x.format === 'test' ? 'Test' : 'Exam'), h('span', { class: `pill ${st.kind === 'open' ? 'ok' : ''}` }, st.text)),
+      h('h1', {}, title),
+      h('div', { class: 'stats' }, ...info.slice(0, 3).map(r => h('div', {}, h('strong', {}, r[1]), h('span', {}, r[0])))),
+      info.length > 3 ? h('p', { class: 'muted' }, info.slice(3).map(r => `${r[0]}: ${r[1]}`).join(' · ')) : null,
+      st.kind === 'closed' ? h('p', { class: 'muted' }, 'This paper has closed.') : null,
+      st.kind === 'soon' ? openInAppButton('Set a reminder in the app', remindUrl) : st.kind === 'open' ? openInAppButton('Do this exam in the app') : null,
+      st.kind === 'soon' ? calendarFile(title, st.at, Number(x.durationMinutes)) : null)),
+    h('div', { class: 'card pad', style: 'margin-top:14px' }, h('h2', {}, "Don't have the app yet?"), h('p', { class: 'muted' }, 'Install Remote Schools, then open this link again. Your reminder is set inside the app.'), downloadBlock())));
+}).catch(() => message('Could not load this exam', 'Check your internet connection and open the link again.'));
+</script></body></html>
