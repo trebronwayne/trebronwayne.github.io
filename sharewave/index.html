@@ -61,7 +61,7 @@ small{opacity:.85}
 #intro h1 span{display:inline-block;opacity:0}
 #intro.on h1 span{animation:drop .6s calc(var(--i)*.07s + .9s) both}
 @keyframes drop{from{transform:translateY(-60px) scale(2);opacity:0}to{opacity:1}}
-.sant{display:flex;align-items:center;gap:10px}.sant span{font-size:64px;animation:bob 2s ease-in-out infinite}
+.sant{cursor:pointer;display:flex;align-items:center;gap:10px}.sant span{font-size:64px;animation:bob 2s ease-in-out infinite}
 .sant q{quotes:none;background:#fff;color:#7a0c1a;font-weight:600;padding:10px 14px;border-radius:18px 18px 18px 4px;font-size:14px;text-align:left}
 #wish>*{animation:pop .7s both}
 #wish>:nth-child(2),#wish>:nth-child(3){animation-delay:.25s}
@@ -193,19 +193,24 @@ function draw(){t+=.016;const c=TPL[cur].bg,g=cx.createLinearGradient(0,0,0,H);g
 addEventListener('resize',()=>{size();seed()});
 
 /* ---------- sound (made in the browser, no audio files) ---------- */
-let AC,mg,bus,timer,cs,muted=false;
+let AC,mg,bus,timer,cs,cp,muted=false;
 const M={
  sleigh:{b:.32,n:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,3]]},
  snow:{b:.3,n:[[62,1],[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],[69,1],[69,.5],[71,.5],[69,.5],[67,.5],[66,1],[62,1],[62,1],[71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],[64,1],[69,1],[66,1],[67,2]]},
  stars:{b:.4,n:[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3]]}};
-function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.6;const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);mg.connect(cp);
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.6;cp=AC.createDynamicsCompressor();cp.connect(AC.destination);mg.connect(cp);
  const n=AC.sampleRate*2.2,ib=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3}
- const rv=AC.createConvolver(),wg=AC.createGain();rv.buffer=ib;wg.gain.value=.45;mg.connect(wg);wg.connect(rv);rv.connect(cp)}if(AC.state==='suspended')AC.resume()}
+ const rv=AC.createConvolver(),wg=AC.createGain();rv.buffer=ib;wg.gain.value=.45;mg.connect(wg);wg.connect(rv);rv.connect(cp)}if(AC.state==='suspended')AC.resume();tryFile('hoho');tryFile(cur)}
 const hz=m=>440*2**((m-69)/12);
 function bell(m,t0,d,v){[[1,1,'sine',1],[2,.3,'sine',.5],[4,.1,'sine',.25],[3,.12,'triangle',.4]].forEach(([k,a,ty,dm])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=hz(m)*k;
  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d*dm);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+d*dm+.05)})}
 const SB={};
-async function tryFile(n){if(n in SB)return SB[n];try{const r=await fetch('sounds/'+n+'.mp3');if(!r.ok)throw 0;SB[n]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){SB[n]=null}return SB[n]}
+// Real sounds: [file name, volume]. Files are looked for in sounds/, sounds/Christmas/ and Christmas/ next to this page.
+const SND={snow:['maksymmalko-christmas-christmas-logo-635302.mp3',.55],lights:['bombinsound-happy-santa-logo-version-santax27s-prank-644040.mp3',.5],sleigh:['bombinsound-happy-santa-version-7-santax27s-prank-644041.mp3',.5],stars:['brg_music-christmas-melody-v1-263815.mp3',2],hoho:['dragon-studio-ho-ho-ho-merry-christmas-439603.mp3',.7]};
+const SD=['sounds/','sounds/Christmas/','Christmas/'];
+async function load(k){const e=SND[k];if(!e)return null;for(const d of SD){try{const r=await fetch(d+e[0]);if(r.ok)return{b:await AC.decodeAudioData(await r.arrayBuffer()),g:e[1]}}catch(_){}}return null}
+const tryFile=k=>SB[k]||(SB[k]=load(k));
+async function hoho(){if(!AC||muted)return;const f=await tryFile('hoho');if(!f)return;const g=AC.createGain(),o=AC.createBufferSource();g.gain.value=f.g;o.buffer=f.b;o.connect(g);g.connect(cp);o.start()}
 function tine(m,t0,v){[[1,1,1.4],[2,.22,.5],[6.27,.05,.11]].forEach(([k,a,dm])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=hz(m)*k;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+dm);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+dm+.1)})}
 function voice(m,t0,d,v){const g=AC.createGain(),src=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.25);g.gain.setValueAtTime(v,t0+d*.8);g.gain.linearRampToValueAtTime(0,t0+d+.5);g.connect(bus);
  l.frequency.value=5.2;lg.gain.value=7;l.connect(lg);l.start(t0);l.stop(t0+d+.6);
@@ -226,7 +231,7 @@ function shake(t0,v){const n=AC.sampleRate*.12,b=AC.createBuffer(1,n,AC.sampleRa
  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='highpass';f.frequency.value=6000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(bus);s.start(t0)}
 async function loop(){clearTimeout(timer);if(!AC||muted)return;const k=cur,fb=await tryFile(k);if(k!==cur||muted)return;if(cs){try{cs.stop(AC.currentTime+.3)}catch(e){}cs=null}
  if(bus)bus.gain.setTargetAtTime(0,AC.currentTime,.05);bus=AC.createGain();bus.connect(mg);
- if(fb){cs=AC.createBufferSource();cs.buffer=fb;cs.loop=true;cs.connect(bus);cs.start();return}
+ if(fb){const d=fb.b.duration,sh=d<8,fi=sh?.2:.8,fo=sh?.4:1,tt=AC.currentTime+.05,g=AC.createGain();g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(fb.g,tt+fi);g.gain.setValueAtTime(fb.g,tt+d-fo);g.gain.linearRampToValueAtTime(0,tt+d);g.connect(bus);cs=AC.createBufferSource();cs.buffer=fb.b;cs.connect(g);cs.start(tt);timer=setTimeout(loop,(d+(sh?.3:1.2))*1000);return}
  const t0=AC.currentTime+.1;let len;
  if(cur==='lights'){const sc=[72,74,76,79,81,84];for(let i=0;i<16;i++){bell(sc[Math.random()*6|0],t0+i*.4,1.8,.16);if(i%4===0)bell(60,t0+i*.4,2.4,.12)}len=6.4}
  else{const m=M[cur];let x=t0;m.n.forEach(([n,b])=>{play(n,x,b*m.b);x+=b*m.b});len=x-t0}
@@ -254,15 +259,16 @@ function wish(){show('wish');$('#hoho').textContent=mine?'Ho ho ho! Share your w
 $('#go').onclick=()=>{const n=clean($('#name').value);if(!n){$('#name').classList.add('err');$('#name').focus();return}from=n;mine=true;audio();wish()};
 const opn=()=>{const b=$('.o-'+cur);if(b.classList.contains('op'))return;audio();b.classList.add('op');openSound();
  $('#it').innerHTML=[...'Merry Christmas'].map((c,i)=>c===' '?' ':`<span style="--i:${i}">${c}</span>`).join('');
- const dl={snow:900,lights:1500,sleigh:1700,stars:1100}[cur];setTimeout(()=>$('#intro').classList.add('on'),dl);setTimeout(()=>{wish();$('#intro').classList.remove('on')},dl+3400)};
+ const dl={snow:900,lights:1500,sleigh:1700,stars:1100}[cur];setTimeout(()=>{$('#intro').classList.add('on');hoho()},dl);setTimeout(()=>{wish();$('#intro').classList.remove('on')},dl+3800)};
 $('#open').onclick=opn;$$('.o').forEach(e=>e.onclick=opn);
 $('#own').onclick=()=>{location.href=location.pathname};
+$('.sant').onclick=()=>{audio();hoho()};
 $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank');
 $('#sh').onclick=()=>navigator.share({text:msg()}).catch(()=>{});
 $('#cp').onclick=()=>navigator.clipboard.writeText(link()).then(()=>toast('Link copied ✅')).catch(()=>prompt('Copy this link',link()));
 
 $('#shk').onclick=()=>{audio();if(cur==='snow'||cur==='sleigh'){storm=1;poof()}else for(let i=0;i<8;i++)setTimeout(()=>throwAt(R(40,W-40),R(120,H*.6)),i*120)};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input'))throwAt(e.clientX,e.clientY)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input,.sant'))throwAt(e.clientX,e.clientY)});
 addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&&Math.hypot(a.x||0,a.y||0,a.z||0)>26&&(cur==='snow'||cur==='sleigh'))storm=1});
 size();seed();draw();
 document.body.dataset.t=cur;if(from){$('#gname').textContent=from;show('gate')}else{show('create');pick(cur)}
