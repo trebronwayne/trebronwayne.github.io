@@ -69,6 +69,35 @@ small{opacity:.85}
 #wish>:nth-child(5){animation-delay:.8s}
 #wish>:nth-child(n+6){animation-delay:1.1s}
 #shk{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);font-size:20px;cursor:pointer}
+
+.o{display:none}
+body[data-t=snow] .o-snow,body[data-t=lights] .o-lights,body[data-t=sleigh] .o-sleigh,body[data-t=stars] .o-stars{display:block}
+.door{position:relative;width:170px;height:220px;perspective:800px;border:0;border-radius:85px 85px 6px 6px;background:radial-gradient(circle at 50% 60%,#fff6c4,#ffb703 55%,#8a4b00);box-shadow:0 0 50px rgba(255,200,80,.6);margin:6px auto;cursor:pointer;animation:shk 1.4s infinite}
+.door i{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(#8f1224,#5a0a14);border:4px solid #ffd86b;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+.door .dl{left:0;border-radius:85px 0 0 6px;transform-origin:left}.door .dr{right:0;border-radius:0 85px 6px 0;transform-origin:right}
+.door i:after{content:'🔔';position:absolute;top:42%;left:50%;margin-left:-17px;font-size:34px}
+.door.op{animation:none;box-shadow:0 0 90px 30px rgba(255,210,100,.9)}.door.op .dl{transform:rotateY(-115deg)}.door.op .dr{transform:rotateY(115deg)}
+.sl{position:relative;width:220px;height:170px;border:0;background:none;cursor:pointer;margin:0 auto}
+.sl .sg{position:absolute;top:0;right:0;font-size:64px;animation:bob 2s ease-in-out infinite}
+.sl .gb{position:absolute;bottom:0;left:50%;margin-left:-45px;font-size:90px;animation:shk 1.4s infinite}
+.sl.op .sg{animation:fly 1.5s ease-in forwards}.sl.op .gb{animation:jump 1.2s .5s both}
+@keyframes fly{to{transform:translate(-520px,-40px) scale(1.5);opacity:0}}
+@keyframes jump{30%{transform:translateY(-60px) scale(1.2)}55%{transform:translateY(0) scale(.95)}100%{transform:scale(2.6);opacity:0}}
+.star{position:relative;width:170px;height:170px;border:0;background:none;font-size:110px;line-height:170px;cursor:pointer;margin:0 auto;animation:glow 1.6s ease-in-out infinite alternate}
+.star u{position:absolute;inset:-30px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,140,.55) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:spin 9s linear infinite;z-index:-1}
+.star.op{animation:burst 1.3s ease-in forwards}
+@keyframes glow{to{transform:scale(1.1);filter:drop-shadow(0 0 24px #ffd86b)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes burst{30%{transform:scale(.8) rotate(-20deg)}100%{transform:scale(12) rotate(200deg);opacity:0}}
+.nt{display:inline-block;text-shadow:none}
+.e{font-style:normal;font-size:.5em;vertical-align:middle;-webkit-text-fill-color:initial;display:inline-block;animation:twk 1.6s ease-in-out infinite alternate}
+@keyframes twk{to{transform:scale(1.3) rotate(15deg)}}
+body[data-t=snow] .nt{background:linear-gradient(180deg,#fff,#9fd6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px #7cc4ff)}
+body[data-t=lights] .nt{animation:neon 3s linear infinite}
+body[data-t=sleigh] .nt{background:repeating-linear-gradient(-45deg,#fff 0 9px,#e63946 9px 18px);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #5a0a14)}
+body[data-t=stars] .nt{background:linear-gradient(100deg,#b8860b 20%,#fff6c4 40%,#ffd86b 50%,#b8860b 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;filter:drop-shadow(0 0 12px #ffd86b)}
+@keyframes neon{0%,100%{color:#ff6b6b;text-shadow:0 0 18px #ff2e4d}33%{color:#ffd86b;text-shadow:0 0 18px #ffb703}66%{color:#6bff9e;text-shadow:0 0 18px #2ecc71}}
+@keyframes shine{to{background-position:-250% 0}}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div class="top">📚 <a href="https://trebronwayne.github.io/remote-schools" target="_blank" rel="noopener">Remote Schools</a>: offline learning for P1–S4. <a href="https://trebronwayne.github.io/remote-schools" target="_blank" rel="noopener">Get the app</a></div>
@@ -88,15 +117,18 @@ small{opacity:.85}
  <a class="card" href="https://bluebird-desktop-pc-launcher.en.uptodown.com/android" target="_blank" rel="noopener">🎁 <b>Gifting something more?</b><span>Bluebird gives your Android phone its own launcher and apps.</span><u>Get Bluebird</u></a>
 </section>
 <section class="screen" id="gate">
- <h1 id="gname"></h1>
+ <h1 id="gname" class="nt"></h1>
  <p class="big">sends you a gift 🎁</p>
- <button class="box" id="box" aria-label="Open the gift"><i class="l"></i><i class="b"></i></button>
+ <button class="box o o-snow" aria-label="Open the gift"><i class="l"></i><i class="b"></i></button>
+ <button class="door o o-lights" aria-label="Open the door"><i class="dl"></i><i class="dr"></i></button>
+ <button class="sl o o-sleigh" aria-label="Open the gift"><span class="sg">🛷</span><span class="gb">🎁</span></button>
+ <button class="star o o-stars" aria-label="Open the star"><u></u>⭐</button>
  <button class="btn gold" id="open">Tap to open your gift</button>
 </section>
 <section class="screen" id="wish">
  <div class="sant"><span>🎅</span><q id="hoho"></q></div>
  <p id="lbl"></p>
- <h1 id="nm" class="pop"></h1>
+ <h1 id="nm"><i class="e"></i><span id="nt" class="nt"></span><i class="e"></i></h1>
  <p class="big">is wishing you a Merry Christmas! 🎄</p>
  <div class="card">
   <div id="cd" class="cd"><div class="u"><b>00</b><span>days</span></div><div class="u"><b>00</b><span>hrs</span></div><div class="u"><b>00</b><span>mins</span></div><div class="u"><b>00</b><span>secs</span></div></div>
@@ -161,29 +193,44 @@ function draw(){t+=.016;const c=TPL[cur].bg,g=cx.createLinearGradient(0,0,0,H);g
 addEventListener('resize',()=>{size();seed()});
 
 /* ---------- sound (made in the browser, no audio files) ---------- */
-let AC,mg,bus,timer,muted=false;
+let AC,mg,bus,timer,cs,muted=false;
 const M={
  sleigh:{b:.32,n:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,3]]},
  snow:{b:.3,n:[[62,1],[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],[69,1],[69,.5],[71,.5],[69,.5],[67,.5],[66,1],[62,1],[62,1],[71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],[64,1],[69,1],[66,1],[67,2]]},
  stars:{b:.4,n:[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3]]}};
-function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.6;mg.connect(AC.destination);
+function audio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.gain.value=.6;const cp=AC.createDynamicsCompressor();cp.connect(AC.destination);mg.connect(cp);
  const n=AC.sampleRate*2.2,ib=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3}
- const rv=AC.createConvolver(),wg=AC.createGain();rv.buffer=ib;wg.gain.value=.45;mg.connect(wg);wg.connect(rv);rv.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}
+ const rv=AC.createConvolver(),wg=AC.createGain();rv.buffer=ib;wg.gain.value=.45;mg.connect(wg);wg.connect(rv);rv.connect(cp)}if(AC.state==='suspended')AC.resume()}
 const hz=m=>440*2**((m-69)/12);
 function bell(m,t0,d,v){[[1,1,'sine',1],[2,.3,'sine',.5],[4,.1,'sine',.25],[3,.12,'triangle',.4]].forEach(([k,a,ty,dm])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=hz(m)*k;
  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d*dm);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+d*dm+.05)})}
+const SB={};
+async function tryFile(n){if(n in SB)return SB[n];try{const r=await fetch('sounds/'+n+'.mp3');if(!r.ok)throw 0;SB[n]=await AC.decodeAudioData(await r.arrayBuffer())}catch(e){SB[n]=null}return SB[n]}
+function tine(m,t0,v){[[1,1,1.4],[2,.22,.5],[6.27,.05,.11]].forEach(([k,a,dm])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=hz(m)*k;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*a,t0+.004);g.gain.exponentialRampToValueAtTime(.0001,t0+dm);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+dm+.1)})}
+function voice(m,t0,d,v){const g=AC.createGain(),src=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.25);g.gain.setValueAtTime(v,t0+d*.8);g.gain.linearRampToValueAtTime(0,t0+d+.5);g.connect(bus);
+ l.frequency.value=5.2;lg.gain.value=7;l.connect(lg);l.start(t0);l.stop(t0+d+.6);
+ [[800,4],[1150,5],[2800,6]].forEach(([f,q])=>{const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;src.connect(b);b.connect(g)});
+ [-8,0,8].forEach(c=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=hz(m);o.detune.value=c;lg.connect(o.detune);o.connect(src);o.start(t0);o.stop(t0+d+.6)})}
+function jingle(t0,v){[3150,3820,4900,5750].forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*R(.99,1.01);g.gain.setValueAtTime(v*.25,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+R(.15,.35));o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+.4)});shake(t0,v*.8)}
+function hoof(t0,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(55,t0+.09);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.14);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+.2)}
+function play(n,x,sec){cur==='snow'?tine(n,x,.32):cur==='sleigh'?bell(n,x,sec*2+.5,.2):voice(n,x,sec,.4)}
 function pad(m,t0,d){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=hz(m);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.04,t0+1.2);g.gain.linearRampToValueAtTime(0,t0+d+1);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+d+1.1)}
 function poof(){if(!AC||muted)return;const n=AC.sampleRate*.25,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;
  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=900;g.gain.value=.5;s.connect(f);f.connect(g);g.connect(mg);s.start()}
-function openSound(){const t0=AC.currentTime+.05;if(bus)bus.gain.setTargetAtTime(0,t0,.05);bus=AC.createGain();bus.connect(mg);[72,76,79,84,88,91].forEach((n,i)=>bell(n,t0+i*.09,1.8,.2));bell(48,t0,2.5,.3)}
+function openSound(){const t0=AC.currentTime+.05;if(bus)bus.gain.setTargetAtTime(0,t0,.05);bus=AC.createGain();bus.connect(mg);
+ if(cur==='snow')[72,76,79,84,88,91].forEach((n,i)=>tine(n,t0+i*.09,.25));
+ else if(cur==='lights'){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t0);o.frequency.linearRampToValueAtTime(150,t0+1);f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(.12,t0);g.gain.linearRampToValueAtTime(0,t0+1.1);o.connect(f);f.connect(g);g.connect(bus);o.start(t0);o.stop(t0+1.2);[60,64,67,72,76].forEach((n,i)=>bell(n,t0+1+i*.07,2.5,.2))}
+ else if(cur==='sleigh'){for(let i=0;i<16;i++){jingle(t0+i*.09,.1);if(i%2===0)hoof(t0+i*.09,.2)}[79,84,88].forEach((n,i)=>bell(n,t0+1.5+i*.1,1.8,.2))}
+ else{[60,64,67,72].forEach(n=>voice(n,t0,2.4,.4));[84,88,91,96].forEach((n,i)=>tine(n,t0+1+i*.1,.2))}}
 function shake(t0,v){const n=AC.sampleRate*.12,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='highpass';f.frequency.value=6000;g.gain.value=v;s.connect(f);f.connect(g);g.connect(bus);s.start(t0)}
-function loop(){clearTimeout(timer);if(!AC||muted)return;
+async function loop(){clearTimeout(timer);if(!AC||muted)return;const k=cur,fb=await tryFile(k);if(k!==cur||muted)return;if(cs){try{cs.stop(AC.currentTime+.3)}catch(e){}cs=null}
  if(bus)bus.gain.setTargetAtTime(0,AC.currentTime,.05);bus=AC.createGain();bus.connect(mg);
+ if(fb){cs=AC.createBufferSource();cs.buffer=fb;cs.loop=true;cs.connect(bus);cs.start();return}
  const t0=AC.currentTime+.1;let len;
  if(cur==='lights'){const sc=[72,74,76,79,81,84];for(let i=0;i<16;i++){bell(sc[Math.random()*6|0],t0+i*.4,1.8,.16);if(i%4===0)bell(60,t0+i*.4,2.4,.12)}len=6.4}
- else{const m=M[cur];let x=t0;m.n.forEach(([n,b])=>{bell(n,x,b*m.b*2+.6,.22);if(cur==='sleigh'){shake(x,.07);shake(x+m.b/2,.04)}x+=b*m.b});len=x-t0}
- (cur==='snow'?[43,50,55]:[48,55,60]).forEach(n=>pad(n,t0,len));timer=setTimeout(loop,(len+1.5)*1000)}
+ else{const m=M[cur];let x=t0;m.n.forEach(([n,b])=>{play(n,x,b*m.b);x+=b*m.b});len=x-t0}
+ if(cur==='sleigh')for(let k=0;k*.16<len;k++){jingle(t0+k*.16,k%2?.05:.1);if(k%2===0)hoof(t0+k*.16,k%4?.12:.22)}else(cur==='snow'?[43,50,55]:[48,55,60]).forEach(n=>pad(n,t0,len));timer=setTimeout(loop,(len+1.5)*1000)}
 $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';if(!AC)return;mg.gain.value=muted?0:.6;if(!muted)loop()};
 
 /* ---------- countdown (uses the viewer's own clock and time zone) ---------- */
@@ -200,15 +247,15 @@ const show=id=>$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2000)};
 const link=()=>location.origin+location.pathname+'?e='+ev+'&t='+cur+'&from='+encodeURIComponent(from);
 const msg=()=>`🎄 ${from} is wishing you a Merry Christmas! Open your gift and send one back 🎁\n${link()}`;
-function pick(k){cur=k;seed();$$('.tp').forEach(b=>b.classList.toggle('sel',b.dataset.k===k))}
+function pick(k){cur=k;document.body.dataset.t=k;seed();$$('.tp').forEach(b=>b.classList.toggle('sel',b.dataset.k===k))}
 for(const k in TPL){const b=document.createElement('button');b.className='tp';b.dataset.k=k;b.innerHTML=`<i>${TPL[k].e}</i>${TPL[k].n}`;b.onclick=()=>{pick(k);audio();loop()};$('#pk').append(b)}
-function wish(){show('wish');$('#hoho').textContent=mine?'Ho ho ho! Share your wave and spread the joy!':`Ho ho ho! ${from} sent this to you. Merry Christmas!`;$('#nm').textContent=from;$('#lbl').textContent=mine?'🎉 Your wave is ready. Send it!':'🎁 A Christmas wave from';
+function wish(){show('wish');$('#hoho').textContent=mine?'Ho ho ho! Share your wave and spread the joy!':`Ho ho ho! ${from} sent this to you. Merry Christmas!`;document.body.dataset.t=cur;$$('#nm .e').forEach(e=>e.textContent=({snow:'❄️',lights:'💡',sleigh:'🍬',stars:'✨'})[cur]);$('#nt').textContent=from;$('#lbl').textContent=mine?'🎉 Your wave is ready. Send it!':'🎁 A Christmas wave from';
  $('#mine').hidden=!mine;$('#theirs').hidden=mine;$('#sh').hidden=!navigator.share;document.title=from+' sent you a Christmas wave 🎄';loop();tick()}
 $('#go').onclick=()=>{const n=clean($('#name').value);if(!n){$('#name').classList.add('err');$('#name').focus();return}from=n;mine=true;audio();wish()};
-const opn=()=>{const b=$('#box');if(b.classList.contains('op'))return;audio();b.classList.add('op');openSound();
+const opn=()=>{const b=$('.o-'+cur);if(b.classList.contains('op'))return;audio();b.classList.add('op');openSound();
  $('#it').innerHTML=[...'Merry Christmas'].map((c,i)=>c===' '?' ':`<span style="--i:${i}">${c}</span>`).join('');
- setTimeout(()=>$('#intro').classList.add('on'),900);setTimeout(()=>{wish();$('#intro').classList.remove('on')},4300)};
-$('#open').onclick=$('#box').onclick=opn;
+ const dl={snow:900,lights:1500,sleigh:1700,stars:1100}[cur];setTimeout(()=>$('#intro').classList.add('on'),dl);setTimeout(()=>{wish();$('#intro').classList.remove('on')},dl+3400)};
+$('#open').onclick=opn;$$('.o').forEach(e=>e.onclick=opn);
 $('#own').onclick=()=>{location.href=location.pathname};
 $('#wa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(msg()),'_blank');
 $('#sh').onclick=()=>navigator.share({text:msg()}).catch(()=>{});
@@ -218,5 +265,5 @@ $('#shk').onclick=()=>{audio();if(cur==='snow'||cur==='sleigh'){storm=1;poof()}e
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input'))throwAt(e.clientX,e.clientY)});
 addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&&Math.hypot(a.x||0,a.y||0,a.z||0)>26&&(cur==='snow'||cur==='sleigh'))storm=1});
 size();seed();draw();
-if(from){$('#gname').textContent=from;show('gate')}else{show('create');pick(cur)}
+document.body.dataset.t=cur;if(from){$('#gname').textContent=from;show('gate')}else{show('create');pick(cur)}
 </script></body></html>
